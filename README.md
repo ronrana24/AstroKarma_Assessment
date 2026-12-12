@@ -136,11 +136,18 @@ Time-dependent tests (billing, balance running out) rewind a session's
 [DECISIONS.md](DECISIONS.md) for why that's a legitimate substitute for
 mocking the clock here.
 
-End-to-end note: beyond `manage.py test`, every scenario above (register →
+End-to-end note: beyond `manage.py test`, every scenario above — register →
 recharge → duplicate callback → create → accept → start → bill → duplicate
-bill → end → insufficient-balance-at-start → balance-runs-out-mid-session)
-was also run against a live `runserver` instance over real HTTP with `curl`,
-not just the Django test client.
+bill → user-ends → provider-ends → insufficient-balance-at-start →
+balance-runs-out-mid-session → the 403/404 permission rejections (wrong
+provider accepting, a non-participant viewing/billing/ending someone else's
+session) → one-in-progress-session-per-user rejection — was also run
+against a live `runserver` instance over real HTTP with `curl`, not just the
+Django test client. The one thing *not* re-verified over live HTTP is the
+true concurrent race on the `one_in_progress_session_per_user` constraint
+(see `test_concurrency.py` and DECISIONS.md for why a real multi-threaded
+version of that test isn't meaningful against SQLite); it's covered by
+sequential HTTP calls and by the DB-constraint test instead.
 
 ## AI tool disclosure
 
